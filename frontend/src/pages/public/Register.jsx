@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
+import PasswordToggleButton from '../../components/PasswordToggleButton';
 
 export default function Register() {
     const navigate = useNavigate();
@@ -18,6 +19,8 @@ export default function Register() {
     const [errors, setErrors] = useState({});
     const [generalError, setGeneralError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -81,7 +84,7 @@ export default function Register() {
                             Maximal Construction
                         </p>
                         <h1 className="font-display-lg text-3xl text-on-surface mb-8">
-                            Create Your Account
+                            Buat Akun Baru
                         </h1>
 
                         {generalError && (
@@ -166,17 +169,24 @@ export default function Register() {
 
                                 <div>
                                     <label className="block text-xs text-on-surface-variant mb-2" htmlFor="password">
-                                        Password
+                                        Kata Sandi
                                     </label>
-                                    <input
-                                        id="password"
-                                        name="password"
-                                        type="password"
-                                        required
-                                        value={form.password}
-                                        onChange={handleChange}
-                                        className={inputClass}
-                                    />
+                                    <div className="relative">
+                                        <input
+                                            id="password"
+                                            name="password"
+                                            type={showPassword ? 'text' : 'password'}
+                                            required
+                                            value={form.password}
+                                            onChange={handleChange}
+                                            className={`${inputClass} pr-11`}
+                                        />
+                                        <PasswordToggleButton
+                                            show={showPassword}
+                                            onToggle={() => setShowPassword(!showPassword)}
+                                            label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                                        />
+                                    </div>
                                     {errors.password && (
                                         <p className="text-red-600 text-xs mt-1">{errors.password[0]}</p>
                                     )}
@@ -187,17 +197,24 @@ export default function Register() {
                                         className="block text-xs text-on-surface-variant mb-2"
                                         htmlFor="password_confirmation"
                                     >
-                                        Konfirmasi Password
+                                        Konfirmasi Kata Sandi
                                     </label>
-                                    <input
-                                        id="password_confirmation"
-                                        name="password_confirmation"
-                                        type="password"
-                                        required
-                                        value={form.password_confirmation}
-                                        onChange={handleChange}
-                                        className={inputClass}
-                                    />
+                                    <div className="relative">
+                                        <input
+                                            id="password_confirmation"
+                                            name="password_confirmation"
+                                            type={showConfirmPassword ? 'text' : 'password'}
+                                            required
+                                            value={form.password_confirmation}
+                                            onChange={handleChange}
+                                            className={`${inputClass} pr-11`}
+                                        />
+                                        <PasswordToggleButton
+                                            show={showConfirmPassword}
+                                            onToggle={() => setShowConfirmPassword(!showConfirmPassword)}
+                                            label={showConfirmPassword ? 'Sembunyikan konfirmasi kata sandi' : 'Lihat konfirmasi kata sandi'}
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
@@ -207,16 +224,16 @@ export default function Register() {
                                     disabled={loading}
                                     className="w-full flex justify-center py-4 px-4 rounded-lg bg-craftsman-gold hover:opacity-90 text-primary font-semibold shadow-sm hover:shadow-md transition-all disabled:opacity-50"
                                 >
-                                    {loading ? 'Memproses...' : 'Register Now'}
+                                    {loading ? 'Memproses...' : 'Daftar Sekarang'}
                                 </button>
                             </div>
                         </form>
 
                         <div className="mt-8 text-center">
                             <p className="text-on-surface-variant">
-                                Already have an account?{' '}
-                                <Link to="/login" className="font-semibold text-on-surface hover:underline">
-                                    Sign in
+                                Sudah punya akun?{' '}
+                                <Link to="/login" className="font-semibold text-on-surface hover:text-craftsman-gold transition-colors no-underline">
+                                    Masuk
                                 </Link>
                             </p>
                         </div>

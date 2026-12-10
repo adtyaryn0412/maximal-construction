@@ -2,16 +2,33 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
+import PasswordToggleButton from '../../components/PasswordToggleButton';
 
 export default function Login() {
     const navigate = useNavigate();
     const { login } = useAuth();
 
-    const [email, setEmail] = useState('');
+    const [rememberMe, setRememberMe] = useState(
+        () => localStorage.getItem('remember_me') === 'true'
+    );
+    const [email, setEmail] = useState(() =>
+        localStorage.getItem('remember_me') === 'true'
+            ? localStorage.getItem('remembered_email') || ''
+            : ''
+    );
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+
+    const handleRememberChange = (e) => {
+        const checked = e.target.checked;
+        setRememberMe(checked);
+        if (!checked) {
+            localStorage.removeItem('remember_me');
+            localStorage.removeItem('remembered_email');
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -20,6 +37,13 @@ export default function Login() {
 
         try {
             const res = await api.post('/login', { email, password });
+            if (rememberMe) {
+                localStorage.setItem('remember_me', 'true');
+                localStorage.setItem('remembered_email', email);
+            } else {
+                localStorage.removeItem('remember_me');
+                localStorage.removeItem('remembered_email');
+            }
             login(res.data.user, res.data.token);
             navigate('/dashboard');
         } catch (err) {
@@ -78,9 +102,9 @@ export default function Login() {
                         <span className=" text-xs text-on-surface-variant uppercase tracking-widest">
                             Maximal Construction
                         </span>
-                        <h1 className="font-display-lg text-3xl text-on-surface mb-2">Welcome Back</h1>
+                        <h1 className="font-display-lg text-3xl text-on-surface mb-2">Selamat Datang Kembali</h1>
                         <p className=" text-on-surface-variant">
-                            Please enter your credentials to access your dashboard.
+                            Silakan masukkan email dan kata sandi Anda untuk mengakses dasbor.
                         </p>
                     </div>
 
@@ -93,7 +117,7 @@ export default function Login() {
                     <form onSubmit={handleSubmit} className="flex flex-col gap-gutter">
                         <div className="flex flex-col gap-base">
                             <label className=" text-xs text-on-surface" htmlFor="email">
-                                Email Address
+                                Alamat Email
                             </label>
                             <input
                                 id="email"
@@ -101,14 +125,16 @@ export default function Login() {
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="name@company.com"
+                                onInvalid={(e) => e.target.setCustomValidity('Silakan isi alamat email Anda.')}
+                                onInput={(e) => e.target.setCustomValidity('')}
+                                placeholder="nama@email.com"
                                 className="w-full h-12 px-4 bg-surface rounded-lg border border-outline-variant focus:border-outline focus:ring-2 focus:ring-outline/20 transition-all text-on-surface outline-none"
                             />
                         </div>
 
                         <div className="flex flex-col gap-base">
                             <label className=" text-xs text-on-surface" htmlFor="password">
-                                Password
+                                Kata Sandi
                             </label>
                             <div className="relative">
                                 <input
@@ -117,26 +143,54 @@ export default function Login() {
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
+                                    onInvalid={(e) => e.target.setCustomValidity('Silakan isi kata sandi Anda.')}
+                                    onInput={(e) => e.target.setCustomValidity('')}
                                     placeholder="••••••••"
-                                    className="w-full h-12 px-4 pr-10 bg-surface rounded-lg border border-outline-variant focus:border-outline focus:ring-2 focus:ring-outline/20 transition-all text-on-surface outline-none"
+                                    className="w-full h-12 px-4 pr-11 bg-surface rounded-lg border border-outline-variant focus:border-outline focus:ring-2 focus:ring-outline/20 transition-all text-on-surface outline-none"
                                 />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors text-sm"
-                                >
-                                    {showPassword ? 'Sembunyikan' : 'Lihat'}
-                                </button>
+                                <PasswordToggleButton
+                                    show={showPassword}
+                                    onToggle={() => setShowPassword(!showPassword)}
+                                    label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                                />
                             </div>
                         </div>
 
                         <div className="flex justify-between items-center">
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" className="w-4 h-4 rounded border-outline-variant" />
-                                <span className="text-sm text-on-surface-variant">Remember me</span>
+                            <label className="flex items-center gap-2.5 cursor-pointer select-none group">
+                                <input
+                                    type="checkbox"
+                                    checked={rememberMe}
+                                    onChange={handleRememberChange}
+                                    className="peer sr-only"
+                                />
+                                <span
+                                    className={`w-4 h-4 rounded flex items-center justify-center border transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-craftsman-gold/40 ${
+                                        rememberMe
+                                            ? 'bg-craftsman-gold border-craftsman-gold text-primary shadow-sm'
+                                            : 'bg-surface border-outline-variant group-hover:border-craftsman-gold/70'
+                                    }`}
+                                >
+                                    <svg
+                                        className={`w-3 h-3 transition-transform duration-200 ${
+                                            rememberMe ? 'scale-100' : 'scale-0'
+                                        }`}
+                                        viewBox="0 0 12 12"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2.2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <polyline points="2.5 6.5 5 9 9.5 3.5" />
+                                    </svg>
+                                </span>
+                                <span className="text-sm text-on-surface-variant group-hover:text-on-surface transition-colors">
+                                    Ingat saya
+                                </span>
                             </label>
                             <a href="#" className="text-sm text-on-surface hover:underline">
-                                Forgot Password?
+                                Lupa Kata Sandi?
                             </a>
                         </div>
 
@@ -145,14 +199,14 @@ export default function Login() {
                             disabled={loading}
                             className="w-full h-12 bg-craftsman-gold hover:opacity-90 text-primary rounded-lg  flex justify-center items-center gap-2 transition-all shadow active:scale-[0.98] disabled:opacity-50"
                         >
-                            {loading ? 'Memproses...' : 'Sign In'}
+                            {loading ? 'Memproses...' : 'Masuk'}
                         </button>
                     </form>
 
                     <div className="text-center mt-4">
-                        <span className="text-sm text-on-surface-variant">Don't have an account? </span>
-                        <Link to="/register" className="text-sm font-semibold text-on-surface hover:underline">
-                            Create One
+                        <span className="text-sm text-on-surface-variant">Belum punya akun? </span>
+                        <Link to="/register" className="text-sm font-semibold text-on-surface hover:text-craftsman-gold transition-colors no-underline">
+                            Daftar Sekarang
                         </Link>
                     </div>
                     </div>

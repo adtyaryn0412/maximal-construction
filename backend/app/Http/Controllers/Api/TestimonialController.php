@@ -123,7 +123,7 @@ class TestimonialController extends Controller
 
     public function index()
     {
-        $testimonials = Testimonial::with(['user', 'reservation.service'])
+        $testimonials = Testimonial::with(['user:id,name', 'reservation:id,service_id', 'reservation.service:id,name'])
             ->where('is_flagged', false)
             ->latest()
             ->get();
