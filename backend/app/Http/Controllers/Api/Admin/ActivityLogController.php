@@ -17,7 +17,7 @@ class ActivityLogController extends Controller
                 'login_gagal' => $query->whereIn('action', ['LOGIN_FAILED', 'ADMIN_LOGIN_FAILED']),
                 'login_berhasil' => $query->whereIn('action', ['LOGIN_SUCCESS', 'ADMIN_LOGIN_SUCCESS']),
                 'login_ditolak' => $query->whereIn('action', ['LOGIN_BLOCKED_INACTIVE', 'ADMIN_LOGIN_BLOCKED_INACTIVE', 'LOGIN_REJECTED_WRONG_PORTAL', 'ADMIN_LOGIN_REJECTED_NOT_ADMIN']),
-                'keamanan' => $query->whereIn('action', ['UNAUTHORIZED_ACCESS_ATTEMPT', 'ADMIN_LOGIN_RATE_LIMITED']),
+                'keamanan' => $query->whereIn('action', ['UNAUTHORIZED_ACCESS_ATTEMPT', 'LOGIN_RATE_LIMITED', 'ADMIN_LOGIN_RATE_LIMITED', 'VALIDATION_REJECTED']),
                 'hapus' => $query->where(function ($q) {
                         $q->where('action', 'like', '%DELETED%')
                         ->orWhere('action', 'RESERVATION_CANCELLED')

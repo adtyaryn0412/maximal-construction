@@ -55,6 +55,40 @@ class TestimonialController extends Controller
         }
 
         if ($reservation->status !== 'selesai') {
+            ActivityLog::record([
+                'user_id' => $request->user()->id,
+                'action' => 'TESTIMONIAL_REJECTED',
+                'method' => $request->method(),
+                'url' => $request->fullUrl(),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'payload' => json_encode(['reason' => 'reservation_not_completed', 'reservation_id' => $reservation->id]),
+                'status_code' => 422,
+            ]);
+
+            return response()->json([
+                'message' => 'Testimoni hanya bisa diberikan untuk reservasi yang sudah selesai.',
+            ], 422);
+        }
+
+        if ($reservation->testimonial()->exists()) {
+            ActivityLog::record([
+                'user_id' => $request->user()->id,
+                'action' => 'TESTIMONIAL_REJECTED',
+                'method' => $request->method(),
+                'url' => $request->fullUrl(),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'payload' => json_encode(['reason' => 'testimonial_already_exists', 'reservation_id' => $reservation->id]),
+                'status_code' => 422,
+            ]);
+
+            return response()->json([
+                'message' => 'Anda sudah memberikan testimoni untuk reservasi ini.',
+            ], 422);
+        }
+
+        if ($reservation->status !== 'selesai') {
             return response()->json([
                 'message' => 'Testimoni hanya bisa diberikan untuk reservasi yang sudah selesai.',
             ], 422);

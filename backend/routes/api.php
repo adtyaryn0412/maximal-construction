@@ -37,11 +37,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile/password', [AuthController::class, 'updatePassword']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    Route::get('/reservations', [ReservationController::class, 'index']);
-    Route::post('/reservations', [ReservationController::class, 'store'])
-        ->middleware('throttle:reservation-create');
-    Route::get('/reservations/{reservation}', [ReservationController::class, 'show']);
-    Route::post('/reservations/{reservation}/testimonial', [TestimonialController::class, 'store']);
+    Route::middleware('role:user')->group(function () {
+        Route::get('/reservations', [ReservationController::class, 'index']);
+        Route::post('/reservations', [ReservationController::class, 'store'])
+            ->middleware('throttle:reservation-create');
+        Route::get('/reservations/{reservation}', [ReservationController::class, 'show']);
+        Route::post('/reservations/{reservation}/testimonial', [TestimonialController::class, 'store']);
+    });
 
     Route::middleware('role:admin')->group(function () {
         Route::get('/admin/test', function () {
