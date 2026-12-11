@@ -114,7 +114,7 @@ class TestimonialController extends Controller
             return true;
         }
 
-        if (preg_match('#https?://#i', $text)) {
+        if (preg_match('#(https?://|www\.)#i', $text)) {
             return true;
         }
 
