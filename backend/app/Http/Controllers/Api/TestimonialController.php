@@ -88,18 +88,6 @@ class TestimonialController extends Controller
             ], 422);
         }
 
-        if ($reservation->status !== 'selesai') {
-            return response()->json([
-                'message' => 'Testimoni hanya bisa diberikan untuk reservasi yang sudah selesai.',
-            ], 422);
-        }
-
-        if ($reservation->testimonial()->exists()) {
-            return response()->json([
-                'message' => 'Anda sudah memberikan testimoni untuk reservasi ini.',
-            ], 422);
-        }
-
         $validated = $request->validate([
             'rating' => 'required|integer|min:1|max:5',
             'message' => 'required|string|max:1000',
@@ -148,7 +136,7 @@ class TestimonialController extends Controller
             return true;
         }
 
-        if (preg_match('#(https?://|www\.)#i', $text)) {
+        if (preg_match('#(https?://|www\.|\b[a-z0-9-]{2,}\.(com|net|org|info|biz|id|co\.id|or\.id|go\.id|web\.id|my\.id|xyz|top|site|online|club|shop|store|live|vip|win|bet|link|click|me|io|cc|tv|ws|app|dev)\b)#i', $text)) {
             return true;
         }
 
